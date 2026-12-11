@@ -4,10 +4,12 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
+const REDIS_ENABLED = process.env.ENABLE_REDIS === "true";
+
 // ====================================================================
 // 1. UPSTASH REST CLIENT (FOR HIGH-SPEED KEY-VALUE CACHING)
 // ====================================================================
-export const upstash = (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN)
+export const upstash = (REDIS_ENABLED && process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN)
   ? new Redis({
       url: process.env.UPSTASH_REDIS_REST_URL,
       token: process.env.UPSTASH_REDIS_REST_TOKEN,
@@ -17,7 +19,7 @@ export const upstash = (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTAS
 if (upstash) {
   console.log("⚡ Upstash REST Redis client initialized");
 } else {
-  console.warn("⚠️ Upstash REST Redis credentials missing, caching will use in-memory fallback");
+  console.log("ℹ️ Redis disabled (using in-memory fallback)");
 }
 
 // ====================================================================
@@ -32,7 +34,7 @@ const redisUrl = process.env.REDIS_URL || (
 export let pubClient = null;
 export let subClient = null;
 
-if (redisUrl) {
+if (REDIS_ENABLED && redisUrl) {
   const ioredisOptions = {
     connectTimeout: 8000,
     maxRetriesPerRequest: 2,
