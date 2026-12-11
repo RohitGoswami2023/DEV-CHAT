@@ -27,12 +27,17 @@ const encryptText = (text) => {
 
 const decryptText = (encryptedText) => {
   if (!encryptedText) return null;
-  const [ivHex, encrypted] = encryptedText.split(":");
-  const iv = Buffer.from(ivHex, "hex");
-  const decipher = crypto.createDecipheriv(ALGORITHM, Buffer.from(SECRET_KEY), iv);
-  let decrypted = decipher.update(encrypted, "hex", "utf8");
-  decrypted += decipher.final("utf8");
-  return decrypted;
+  try {
+    const [ivHex, encrypted] = encryptedText.split(":");
+    if (!ivHex || !encrypted) return encryptedText;
+    const iv = Buffer.from(ivHex, "hex");
+    const decipher = crypto.createDecipheriv(ALGORITHM, Buffer.from(SECRET_KEY), iv);
+    let decrypted = decipher.update(encrypted, "hex", "utf8");
+    decrypted += decipher.final("utf8");
+    return decrypted;
+  } catch {
+    return encryptedText;
+  }
 };
 
 /* ================= GET MY CHATS (UPDATED) ================= */
