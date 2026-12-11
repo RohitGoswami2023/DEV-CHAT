@@ -6,7 +6,7 @@ import { saveMessages, getCachedMessages } from "../lib/messageCache";
 export const ChatContext = createContext();
 
 export const ChatProvider = ({ children }) => {
-  const { axios, socket, authUser, setAuthUser } = useContext(AuthContext);
+  const { axios, socket, authUser, setAuthUser, token } = useContext(AuthContext);
 
   const [groups, setGroups] = useState([]);
   const [privateChats, setPrivateChats] = useState([]);
@@ -580,9 +580,15 @@ export const ChatProvider = ({ children }) => {
     };
   }, [socket, authUser]);
 
-  useEffect(() => { 
-    if (authUser) { fetchGroups(); fetchPrivateChats(); fetchChatRequests(); fetchBlockedUsers(); fetchMyReminders(); } 
-  }, [authUser]);
+  useEffect(() => {
+    if (authUser && token && axios.defaults.headers.common.Authorization) {
+      fetchGroups();
+      fetchPrivateChats();
+      fetchChatRequests();
+      fetchBlockedUsers();
+      fetchMyReminders();
+    }
+  }, [authUser, token]);
 
   return (
     <ChatContext.Provider value={{ 
