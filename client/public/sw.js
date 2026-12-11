@@ -72,8 +72,11 @@ self.addEventListener("fetch", (event) => {
           return res;
         })
         .catch(() => {
-          // Fallback to avoid returning undefined (which causes TypeError in fetch handler)
-          return new Response("", { status: 408, statusText: "Offline" });
+          // Only return 408 Offline when actually offline; otherwise let the browser handle network errors
+          if (!navigator.onLine) {
+            return new Response("", { status: 408, statusText: "Offline" });
+          }
+          return Response.error();
         });
     })
   );

@@ -35,6 +35,8 @@ export const CallProvider = ({ children }) => {
 
   useEffect(() => {
     incomingSound.current.loop = true;
+    incomingSound.current.preload = "none";
+    endSound.current.preload = "none";
   }, []);
 
   const getStream = async () => {
